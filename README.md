@@ -1,3 +1,98 @@
+<h1 align="center">Jellyfin Loop (Android TV / Fire TV Fork)</h1>
+<h3 align="center">Unofficial fork of <a href="https://github.com/jellyfin/jellyfin-androidtv">jellyfin/jellyfin-androidtv</a> (based on <code>v0.20.2</code>, GPLv2)</h3>
+
+<p align="center">
+<a href="https://github.com/WaldemarFech/jellyfin-androidtv/releases/tag/v0.20.2-loop.1">
+<img alt="Release v0.20.2-loop.1" src="https://img.shields.io/badge/release-v0.20.2--loop.1-00A4DC"/>
+</a>
+<a href="https://github.com/jellyfin/jellyfin-androidtv/issues/2153">
+<img alt="Upstream Issue #2153" src="https://img.shields.io/badge/upstream%20issue-%232153-555555"/>
+</a>
+<a href="LICENSE">
+<img alt="License GPL-2.0" src="https://img.shields.io/badge/license-GPL--2.0-blue"/>
+</a>
+</p>
+
+An unofficial fork that adds an intuitive **Video Loop cycle button directly next to Play** on Android TV and Fire TV — no hidden submenus. Tap it to cycle through loop modes, and your selection is saved centrally so pressing **Play** or **Resume** immediately starts in that mode.
+
+*(Kurz auf Deutsch: Inoffizieller Fork mit direktem **Loop-Button neben „Abspielen“** — schaltet zentral gespeichert zwischen `Loop: Aus` → `Endlos (1)` → `Staffel-Loop` → `Serien-Loop` um. Installiert sich als **„Jellyfin Loop“** parallel zur offiziellen App.)*
+
+> **Transparency / AI assistance:** This fork was built with AI coding assistance (Google Antigravity / Gemini & OpenCode), reviewed, and tested end-to-end on real Amazon Fire TV Stick 4K hardware (Single-Loop, Season-Loop wrap-around, central persistence, and R8 release build). It is an unofficial personal/community fork — please **do not** report issues from this fork to the upstream Jellyfin maintainers.
+
+---
+
+## Screenshots
+
+### Before & After — Loop Button Next to Play
+![Before and After — Loop button next to Play](https://github.com/WaldemarFech/jellyfin-androidtv/releases/download/v0.20.2-loop.1/before_after_detail.png)
+
+### All Four Loop Modes
+![All four loop modes](https://github.com/WaldemarFech/jellyfin-androidtv/releases/download/v0.20.2-loop.1/after_modes_grid.png)
+
+### Active Repeat-One Icon in the Video Player OSD
+![Active Repeat-One icon in video player OSD](https://github.com/WaldemarFech/jellyfin-androidtv/releases/download/v0.20.2-loop.1/after_osd_repeat_one_annotated.png)
+
+*(Media titles, thumbnails, and video frames are intentionally blurred in the screenshots above.)*
+
+---
+
+## Features & Behavior
+
+- **Direct button next to Play** on Episode, Series, Season, and Movie detail screens (`FullDetailsFragment`).
+  - Episodes / Seasons / Series cycle: **`Loop: Off` → `Loop (1)` → `Season Loop` → `Series Loop` → `Loop: Off`**.
+  - Movies / standalone videos cycle: **`Loop: Off` ↔ `Loop (1)`**.
+- **Centrally persisted** in `UserPreferences` (`video_loop_mode`), so your chosen mode stays active across items until you change it.
+- **True Season & Series wrap-around** via `RepeatMode.REPEAT_QUEUE_INFINITE` in `playback/core` plus queue rotation from the chosen episode in `SdkPlaybackHelper`.
+- **Player OSD indicator & toggle:** Crisp `ic_repeat_one` icon (circle-arrow with `1`) highlighted in Jellyfin cyan (`#00A4DC`) when active.
+- **Fork convenience defaults:**
+  - New video player (`playbackRewriteVideoEnabled`) enabled out of the box.
+  - Dedicated R8-minified **`releaseLoop`** build (`org.jellyfin.androidtv.loop`, app name **Jellyfin Loop**) that installs **side-by-side** alongside the official Jellyfin app without touching its data.
+  - ~29.96 MB signed APK (~42 % smaller than debug); measured ~130.5 MB `TOTAL PSS` paused RAM on Fire TV Stick 4K (vs. ~401 MB debug build during pause OOM).
+
+## Download & Sideload (Fire TV / Android TV)
+
+Download the signed APK from the [v0.20.2-loop.1 Release](https://github.com/WaldemarFech/jellyfin-androidtv/releases/tag/v0.20.2-loop.1):
+
+- **File:** `jellyfin-androidtv-v0.20.2-loop.1-releaseLoop.apk` (29,961,322 bytes)
+- **Package ID:** `org.jellyfin.androidtv.loop` (**Jellyfin Loop** — installs alongside the official `org.jellyfin.androidtv`)
+- **SHA-256:** `A3251F799F4A6AEF2CFC1E402D38D4637911EDC5067F0D0EC5E10E7B016C356F`
+
+```shell
+adb install -r jellyfin-androidtv-v0.20.2-loop.1-releaseLoop.apk
+```
+
+After launching **Jellyfin Loop**, enter your Jellyfin server URL and sign in via **Quick Connect** (recommended on TV remotes). The official Jellyfin app remains untouched.
+
+## Branches
+
+- **`fork/video-loop-v0.20.2`** *(default)* — Full fork based on `v0.20.2`, including the new-player default and `releaseLoop` buildType.
+- **`feat/video-loop-button`** — Clean feature-only commit rebased onto upstream `master` (keeps upstream's `playbackRewriteVideoEnabled = false` default).
+
+## Building from Source (Fork)
+
+To build the signed side-by-side release APK, provide your own keystore via environment variables:
+
+```shell
+KEYSTORE_FILE=... KEYSTORE_PASSWORD=... SIGNING_KEY_ALIAS=... SIGNING_KEY_PASSWORD=... ./gradlew :app:assembleReleaseLoop
+```
+
+Or build an unsigned debug APK:
+
+```shell
+./gradlew :app:assembleDebug
+```
+
+## Notes & Known Limitations
+
+- Tested end-to-end on Fire TV Stick 4K (`AFTMM`, Fire OS 6.7.1.1): Single-Loop restart at EOF, Season-Loop wrap-around (last episode → episode 1 of same season), central persistence across episodes, R8 release loop cycling, and paused RAM check.
+- Translations currently cover **English** and **German** (`values/strings.xml`, `values-de/strings.xml`).
+- Upstream `:playback:core` currently has no unit tests (`NO-SOURCE`).
+- See upstream [Issue #2153](https://github.com/jellyfin/jellyfin-androidtv/issues/2153) for the long-running video repeat feature request.
+
+---
+
+## Upstream README (jellyfin/jellyfin-androidtv)
+
 <h1 align="center">Jellyfin for Android TV</h1>
 <h3 align="center">Part of the <a href="https://jellyfin.org">Jellyfin Project</a></h3>
 
