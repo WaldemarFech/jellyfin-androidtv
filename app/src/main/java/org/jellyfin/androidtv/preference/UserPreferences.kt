@@ -193,8 +193,9 @@ class UserPreferences(context: Context) : SharedPreferenceStore(
 
 		/**
 		 * Use playback rewrite module for video
+		 * Fork default: enabled so the repeat button is available out of the box.
 		 */
-		var playbackRewriteVideoEnabled = booleanPreference("playback_new", false)
+		var playbackRewriteVideoEnabled = booleanPreference("playback_new", true)
 
 		/**
 		 * Show the repeat button in the video player
